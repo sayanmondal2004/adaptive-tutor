@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+
+<body style="background:#111;color:#eee;font-family:sans-serif;max-width:700px;margin:40px auto;">
+    <h2>Adaptive Tutor (PS-03)</h2>
+    <input id="sid" value="student_demo_1" />
+    <button onclick="getQ()">Get Question</button>
+    <p id="q"></p>
+    <input id="ans" placeholder="Your answer" />
+    <button onclick="sendAns()">Submit</button>
+    <p id="fb"></p>
+    <h3>Memories</h3>
+    <pre id="mem"></pre>
+    <script>
+        let topic = "python_loops", qText = "";
+        async function getQ() {
+            const r = await fetch("/question", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ student_id: sid.value, default_topic: topic }) });
+            const d = await r.json(); topic = d.topic; qText = d.question; q.textContent = d.question; loadMem();
+        }
+        async function sendAns() {
+            const r = await fetch("/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ student_id: sid.value, topic, question: qText, user_answer: ans.value }) });
+            const d = await r.json(); fb.textContent = d.feedback; loadMem();
+        }
+        async function loadMem() {
+            const r = await fetch("/memories/" + encodeURIComponent(sid.value));
+            mem.textContent = JSON.stringify(await r.json(), null, 2);
+        }
+        loadMem();
+    </script>
+</body>
+
+</html>
